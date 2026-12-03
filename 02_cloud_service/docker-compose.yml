@@ -1,0 +1,63 @@
+# Local development: database, backend and frontend with one command.
+#
+#   docker compose up --build        then open http://127.0.0.1:7860
+#   docker compose down              (add -v to also delete the local database volume)
+#
+# Model keys come from .env next to this file (GROQ_API_KEY, optional CEREBRAS_API_KEY).
+# The same Dockerfiles are what Cloud Build ships to Google Cloud.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: inventorydb
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: inventory  # local only; the cloud database gets a generated password
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventory -d inventorydb"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://inventory:inventory@db:5432/inventorydb
+      API_KEY: ${API_KEY:-local-dev-key}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      CEREBRAS_API_KEY: ${CEREBRAS_API_KEY:-}
+      APP_VERSION: local
+      API_DOCS: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -H \"X-API-Key: $$API_KEY\" http://localhost:8000/health || exit 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    ports:
+      # Handy for local tests; in the cloud the backend has no public address.
+      # BACKEND_PORT=8010 docker compose up ... if 8000 is taken on your machine.
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      BACKEND_URL: http://backend:8000
+      API_KEY: ${API_KEY:-local-dev-key}
+      APP_VERSION: local
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-7860}:7860"
+
+volumes:
+  pg_data:

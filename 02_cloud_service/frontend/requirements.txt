@@ -1,0 +1,3 @@
+# Frontend only: the UI and an HTTP client. No LangChain, no database driver.
+gradio==6.30.0
+httpx==0.28.1

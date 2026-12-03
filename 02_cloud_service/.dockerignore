@@ -1,0 +1,9 @@
+# Keep secrets and clutter out of the Docker build context.
+.env
+.env.*
+**/__pycache__
+**/*.pyc
+.venv
+.git
+deploy
+*.md

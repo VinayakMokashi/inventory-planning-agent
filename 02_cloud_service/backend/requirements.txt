@@ -1,0 +1,11 @@
+# Backend only: API, agent, database driver. No Gradio here.
+fastapi==0.143.0
+uvicorn==0.54.0
+langchain==1.4.5
+langchain-core==1.7.1
+langchain-openai==1.7.3
+langgraph==1.2.15
+psycopg[binary]==3.3.9
+psycopg-pool==3.3.3
+httpx==0.28.1
+pydantic==2.14.0
