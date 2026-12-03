@@ -122,9 +122,4 @@ Cloud needs the gcloud CLI and a billing account; see
 
 ## License
 
-Released under the [MIT License](LICENSE). Code by Abhijith in `01_agent_versions` and
-`03_a2a_agents` is used with his permission; see [NOTICE](NOTICE).
-
-## Credits
-
-`01_agent_versions` (v0-v7) and `03_a2a_agents` build on code by Abhijith ([abhineer](https://github.com/abhineer)), used with his permission.
+Released under the [MIT License](LICENSE).
