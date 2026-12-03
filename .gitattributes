@@ -1,0 +1,4 @@
+* text=auto
+# Shell scripts must keep LF line endings to run in bash (also in Git Bash on Windows)
+*.sh text eol=lf
+*.db binary
