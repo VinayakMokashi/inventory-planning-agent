@@ -1,4 +1,4 @@
-"""Inventory planner v8: v7 plus the platform pieces the earlier versions left out.
+"""Inventory planner v8: v7 plus the platform pieces that v0-v7 don't have.
 
 v1-v7 build the app up one layer at a time (prompt, UI, database tools, input
 guardrail, response cache, email, tracing, deterministic reorder tool). v8 keeps

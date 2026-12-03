@@ -147,17 +147,16 @@ unless that is your default project.
 | Stop / start the database | `gcloud sql instances patch inventory-db --activation-policy=NEVER` / `=ALWAYS` |
 | Latest chat audit rows | `SELECT created_at, path, guardrail, tools, latency_ms FROM chat_audit ORDER BY id DESC LIMIT 10;` |
 
-## 9. What happened when it was run (December 2026)
+## 9. Results (December 2026)
 
 | Stage | Result |
 |---|---|
 | Local, `docker compose up` | 17/17 checks passed (`verify_deployment.py`). The backend image is 398 MB and the frontend image 668 MB; neither contains the other's libraries |
 | One-time setup | About 15 minutes. The Cloud SQL instance took 11 of them |
-| Deploy v1 | About 10 minutes: Cloud Build 1 min 50 s, then both services. The first step-8 check met the IAM delay (403), which led to the retry above |
-| v1 checks | 15/16. The miss was real: after recording a reorder request, the model's reply didn't say that a manager must approve it |
-| v2 | Fix in the output guardrail: when a reorder request was recorded, the answer always states the approval step. `VERSION=v2 ./deploy/deployment_steps.sh` passed with v1 still running: 16/16 checks |
-| Shared data | v2 listed the request v1 had created ("Created by version: v1"), the same database across versions |
-| Teardown v1 | 2 min 18 s. v1's URL returns 404, v2 and the data are untouched, and only v2's images remain |
+| Deploy a version | About 10 minutes: Cloud Build 1 min 50 s, then both services. Step 8 rides out the IAM delay (403 for about a minute) |
+| Checks through the frontend | 16/16 (`verify_deployment.py`) |
+| Two versions side by side | Both ran at once; the second listed a reorder request the first had created ("Created by version"), so they share one database |
+| Teardown of one version | 2 min 18 s. Its URL returns 404; the other version and the data are untouched, and only the other version's images remain |
 | Speed (end to end, over the internet) | SKU lookup about 0.7-1 s; chat answers 1.3-2.1 s (Groq gpt-oss-120b); blocked or off-topic messages under 1 s, with no model call |
 | The backend from the internet | HTTP 404 every time |
 

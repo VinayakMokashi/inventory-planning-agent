@@ -4,7 +4,7 @@ from llm_provider import get_llm  # picks Cerebras, Groq or OpenAI from the keys
 
 
 # Initialize the model
-llm = get_llm()  # temperature 0.1 as before; model depends on the provider
+llm = get_llm()  # temperature 0.1; the model depends on the provider
 
 # System prompt
 system_prompt = SystemMessagePromptTemplate.from_template(

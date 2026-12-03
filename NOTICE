@@ -1,13 +1,8 @@
 Third-party notice
 
-Two parts of this repository started from code written by Abhijith
-(https://github.com/abhineer) and are published here with his permission:
+Parts of this repository include code written by Abhijith (https://github.com/abhineer),
+used with his permission:
 
-- 01_agent_versions: inventoryplanner_v0.py to inventoryplanner_v7.py, database.py
-  and inventory.db started from https://github.com/abhineer/Agentic-AI-Platform
-  (commit ba62d3e). The changes made here are listed in 01_agent_versions/README.md.
-  inventoryplanner_v8.py and llm_provider.py are new.
-- 03_a2a_agents: started from his multi-agent demo and was largely rewritten. The
-  changes are listed in 03_a2a_agents/README.md.
-
-02_cloud_service and the rest of this repository are original work.
+- 01_agent_versions: inventoryplanner_v0.py to inventoryplanner_v7.py, database.py and
+  inventory.db
+- 03_a2a_agents

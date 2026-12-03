@@ -290,7 +290,7 @@ def validate_input(user_input: str) -> tuple[bool, str]:
     return (True, resp.filtered_text or user_input) if resp.is_safe else (False, resp.violation_reason or "Invalid input")
 
 # Initialize model
-llm = get_llm()  # temperature 0.1 as before; model depends on the provider
+llm = get_llm()  # temperature 0.1; the model depends on the provider
 
 @tool
 def get_inventory_data(product_name: str) -> str:

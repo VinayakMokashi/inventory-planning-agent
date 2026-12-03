@@ -1,11 +1,11 @@
 """Pick the chat model used by every version of the inventory planner.
 
-The scripts were first written for OpenAI's gpt-3.5-turbo. This helper lets the
-same code run on any OpenAI-compatible provider that has a key in `.env`:
+Every version gets its model from here, so the same code runs on any
+OpenAI-compatible provider that has a key in `.env`:
 
     CEREBRAS_API_KEY  -> Cerebras, gpt-oss-120b         (tried first)
     GROQ_API_KEY      -> Groq, openai/gpt-oss-120b
-    OPENAI_API_KEY    -> OpenAI, gpt-3.5-turbo          (the original setup)
+    OPENAI_API_KEY    -> OpenAI, gpt-3.5-turbo
 
 Optional settings:
     LLM_PROVIDER   force one provider: cerebras | groq | openai

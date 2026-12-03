@@ -15,7 +15,7 @@ load_dotenv()
 
 
 # Initialize the model
-llm = get_llm()  # temperature 0.1 as before; model depends on the provider
+llm = get_llm()  # temperature 0.1; the model depends on the provider
 
 @tool
 def get_inventory_data(product_name: str) -> str:

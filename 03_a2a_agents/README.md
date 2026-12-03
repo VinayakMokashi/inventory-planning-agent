@@ -102,30 +102,6 @@ This is a compact version of A2A's ideas, not an implementation of the specifica
   declare an authentication scheme on its cards and check it.
 - **In-memory tasks:** restarting an agent forgets its tasks.
 
-## What changed from the original demo
-
-This folder started from Abhijith's multi-agent demo (see [NOTICE](../NOTICE)). Changes:
-
-- **Skills do what the card says.** Each skill has its own handler; before, every task ran
-  the same pipeline whatever skill was asked. An unknown skill now fails the task instead
-  of answering.
-- **Tasks are stored**, so `GET /tasks/{id}` works and shows the state history.
-- **No silent guessing:** product names are understood in text messages ("the yoga mat").
-  A message that names no product, or an unknown one, fails with a clear error instead of
-  being answered for SKU-001.
-- **Fallbacks are flagged:** placeholders are marked in the plan and listed as warnings,
-  not only in the log.
-- **Pricing sees the forecast:** the Demand Agent sends its pre-pricing forecast (per
-  month) to the Pricing Agent. Before, Pricing was called first and always assumed 100
-  units of demand.
-- **Discovery is used:** clients read the partner's card and check the skill before
-  sending a task, and the web page lists each agent's skills from its card.
-- **Portable and local:** one launcher for every OS (`run_agents.py`), configurable ports,
-  services bound to 127.0.0.1, `127.0.0.1` instead of `localhost` (IPv6 delays on
-  Windows), and one shared TLS context (loading the CA bundle took over a second per call
-  on Windows).
-- Tests added; unused dependencies removed.
-
 ## Files
 
 ```

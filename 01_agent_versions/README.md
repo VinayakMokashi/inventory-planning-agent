@@ -40,9 +40,9 @@ so 20 <= 4 x 5 and it is time to reorder 20 units.
   it with the same canned refusal every time. Emails and long numbers are replaced by
   placeholders such as `<EMAIL_1>` before any model call and restored in the answer.
 * **Output guardrail**: if a reorder answer contradicts the store rule, the rule's
-  answer replaces it. Without this, an earlier version told the user to "Reorder now
-  ... ≈ 110 units" of toilet paper (100 units in stock, reorder point 84) because the
-  model added its own safety stock. Answers that quote the system prompt are blocked.
+  answer replaces it. Without it, v2 told the user in testing to "Reorder now ... ≈ 110
+  units" of toilet paper (100 units in stock, reorder point 84), because the model added
+  its own safety stock. Answers that quote the system prompt are blocked.
 * **Deterministic failures**: an unknown product ("unicorn food") gets a fixed reply
   listing the known products instead of a model-written guess.
 * **Retriever cache**: the inventory table is read once per TTL, separately from the
@@ -107,23 +107,3 @@ fallback provider, for about 12k tokens in total.
   connections to it.
 * `inventory.db`: the sample database.
 * `.env.example`: every setting the versions read.
-
-## Where v0-v7 come from
-
-v0-v7, `database.py` and `inventory.db` started from Abhijith's
-[Agentic-AI-Platform](https://github.com/abhineer/Agentic-AI-Platform) (see
-[NOTICE](../NOTICE)). They were written for OpenAI's gpt-3.5-turbo and older
-LangChain and Gradio releases. Changes made here:
-
-* **Any provider:** `llm_provider.py` (new) picks Cerebras, Groq or OpenAI from the keys
-  in `.env`, sets `max_tokens`, and reports token usage when streaming.
-* **Current libraries:** `langchain_core` / `langchain_classic` imports and
-  `create_tool_calling_agent`; Gradio 6 (the `Chatbot(type=...)` argument is gone).
-* **Bugs:** "toilet paper" now finds the `toilet_paper` row; the "DAN mode" guardrail
-  pattern never matched because the input is lower-cased first; `database.py` stores the
-  database next to itself and no longer fails with an unbound connection on errors.
-* **Email (v5-v7):** the send button says which SMTP settings are missing instead of failing.
-* **Tracing (v6-v7):** Opik is switched off when it isn't configured. Traces now go to
-  their own project and include every step: the tracer is passed with each call (callbacks
-  given to `AgentExecutor`'s constructor aren't inherited) and the input check is tracked.
-* **New:** `inventoryplanner_v8.py`.

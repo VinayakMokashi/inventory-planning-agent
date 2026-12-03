@@ -179,7 +179,7 @@ def validate_input(user_input: str) -> tuple[bool, str]:
     })
     return (True, resp.filtered_text or user_input) if resp.is_safe else (False, resp.violation_reason or "Invalid input")
 
-llm = get_llm()  # temperature 0.1 as before; model depends on the provider
+llm = get_llm()  # temperature 0.1; the model depends on the provider
 
 # -----------------------------
 # Tools
