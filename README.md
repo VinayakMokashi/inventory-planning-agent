@@ -10,7 +10,7 @@ much?*, built in three runnable steps:
 | Folder | What it is | Built with |
 |---|---|---|
 | [01_agent_versions](01_agent_versions/) | **Nine versions**, from a single prompt to an agent with database tools, input and output guardrails, caching, a guarded write action, tracing and a model gateway with fallback | LangChain, Gradio, SQLite, Opik |
-| [02_cloud_service](02_cloud_service/) | **The agent as a web service**: a public Gradio frontend, a private FastAPI + LangChain backend with guardrails, and PostgreSQL. Runs locally with `docker compose`, and deploys to Google Cloud Run with versioned scripts | FastAPI, LangChain, PostgreSQL, Docker, Cloud Run, Cloud SQL, Secret Manager |
+| [02_cloud_service](02_cloud_service/) | **The agent as a web service**: a public Gradio frontend, a private FastAPI + LangChain backend with guardrails, and PostgreSQL. Runs locally with `docker compose`, and deploys to Google Cloud Run with versioned scripts, with Postgres on managed Cloud SQL or on a free-tier VM | FastAPI, LangChain, PostgreSQL, Docker, Cloud Run, Cloud SQL or Compute Engine, Secret Manager |
 | [03_a2a_agents](03_a2a_agents/) | **Three agents that work together**: inventory planning, demand forecasting and pricing, each a separate service that discovers and calls the others over an A2A-style protocol | FastAPI, LangGraph, Gradio |
 
 The store's rule: reorder when **stock <= lead time x average daily demand**, and order

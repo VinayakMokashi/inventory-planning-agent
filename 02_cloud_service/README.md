@@ -3,7 +3,8 @@
 A retail inventory assistant split the way production apps are: a public
 **Gradio frontend**, an internal-only **FastAPI + LangChain backend**, and a
 persistent **PostgreSQL** database. It runs locally with `docker compose` and
-deploys to Google Cloud with one versioned script.
+deploys to Google Cloud with one versioned script, with Postgres on managed Cloud SQL
+or on a free-tier VM.
 
 ```
 Browser (anyone on the internet)
@@ -15,9 +16,9 @@ inventory-frontend-vN   Cloud Run, public, Gradio on :7860
 inventory-backend-vN    Cloud Run, INTERNAL ONLY, FastAPI + LangChain agent on :8000
    |                                   |
    v                                   v
-Cloud SQL for PostgreSQL 16         Groq: openai/gpt-oss-120b
-(shared by every version,           (Cerebras gpt-oss-120b as fallback)
- outlives every deployment)
+PostgreSQL 16: Cloud SQL, or an     Groq: openai/gpt-oss-120b
+e2-micro VM with a private address (Cerebras gpt-oss-120b as fallback)
+(shared by every version, outlives every deployment)
 ```
 
 ## What it does
@@ -49,7 +50,8 @@ Open http://127.0.0.1:7860. The backend's API docs are at http://127.0.0.1:8000/
 ## Deploy to Google Cloud
 
 Needs the gcloud CLI (`gcloud auth login`) and bash (on Windows, Git Bash).
-Fill the Google Cloud part of `.env`, then:
+Fill the Google Cloud part of `.env`, including `DB_MODE` (`cloudsql`, the default, or `vm`
+for the free-tier database VM), then:
 
 ```bash
 VERSION=v1 ./deploy/deployment_steps.sh   # one-time setup runs inside it
@@ -60,8 +62,8 @@ VERSION=v1 ./deploy/teardown.sh           # remove one version; data stays
 The step-by-step explanation, the design decisions, the Azure equivalents and the costs
 are in [deploy/GCP_DEPLOYMENT_GUIDE.md](deploy/GCP_DEPLOYMENT_GUIDE.md).
 
-**Costs:** the managed database is about $9.40 a month while it exists; everything else
-fits in Google Cloud's free tiers at demo traffic. An open browser tab keeps the frontend
+**Costs:** with `DB_MODE=vm` the whole app fits Google Cloud's free tier at demo traffic
+(about $0 a month); with `DB_MODE=cloudsql` the managed database adds about $9.40 a month. An open browser tab keeps the frontend
 busy (Gradio's heartbeat), so close tabs you aren't using, and set a budget alert.
 
 ## Tests and results
@@ -96,6 +98,8 @@ db/schema.sql       tables + sample catalog (19 SKUs), safe to run on every star
 docker-compose.yml  local Postgres + backend + frontend
 deploy/             config.sh (every name), setup_shared.sh (one-time pieces),
                     deployment_steps.sh (deploy one version), teardown.sh,
-                    cloudbuild.yaml, verify_deployment.py, GCP_DEPLOYMENT_GUIDE.md
+                    cloudbuild.yaml, verify_deployment.py, GCP_DEPLOYMENT_GUIDE.md,
+                    db_vm_startup.sh + copy_image.yaml (the database VM),
+                    cleanup_policy.json (deletes untagged image builds)
 tests/              offline tests of the rule and the guardrails (pytest)
 ```
