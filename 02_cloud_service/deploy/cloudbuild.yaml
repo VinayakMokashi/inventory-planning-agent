@@ -1,0 +1,19 @@
+# Cloud Build recipe used by deployment_steps.sh (step 3): build the backend and
+# frontend images in parallel from the project root and push both to Artifact
+# Registry under the same version tag (Google Cloud's counterpart of `az acr build`).
+steps:
+  - id: backend
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "backend/Dockerfile", "-t", "${_BACKEND_IMAGE}", "."]
+    waitFor: ["-"]
+  - id: frontend
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "frontend/Dockerfile", "-t", "${_FRONTEND_IMAGE}", "."]
+    waitFor: ["-"]
+images:
+  - "${_BACKEND_IMAGE}"
+  - "${_FRONTEND_IMAGE}"
+substitutions:
+  _BACKEND_IMAGE: ""
+  _FRONTEND_IMAGE: ""
+timeout: 1200s

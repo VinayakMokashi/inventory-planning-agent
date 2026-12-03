@@ -1,0 +1,10 @@
+# What `gcloud builds submit` must NOT upload to Cloud Build.
+.gcloudignore
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+**/__pycache__/
+**/*.pyc
+.venv/
