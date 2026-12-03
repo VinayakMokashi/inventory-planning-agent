@@ -1,0 +1,7 @@
+# Tested with Python 3.12 and the versions below.
+gradio>=6.30
+langchain-core>=1.7
+langchain-classic>=1.0.8      # AgentExecutor + create_tool_calling_agent
+langchain-openai>=1.7         # ChatOpenAI, used for Cerebras, Groq and OpenAI alike
+python-dotenv>=1.2
+opik>=2.4                     # tracing in v6-v8; optional at runtime (off without Opik settings)
