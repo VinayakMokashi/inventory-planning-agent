@@ -1,0 +1,14 @@
+# Cloud Build recipe used by setup_shared.sh when DB_MODE=vm: copy the Postgres
+# image from Docker Hub into Artifact Registry once. The database VM has no public
+# address, so it can pull from Artifact Registry (through Private Google Access)
+# but not from Docker Hub.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["pull", "${_SOURCE}"]
+  - name: gcr.io/cloud-builders/docker
+    args: ["tag", "${_SOURCE}", "${_TARGET}"]
+images: ["${_TARGET}"]
+substitutions:
+  _SOURCE: postgres:16-alpine
+  _TARGET: ""
+timeout: 600s

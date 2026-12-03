@@ -6,7 +6,8 @@
 #
 # Every VERSION gets its own pair of Cloud Run services and its own image tags,
 # so older versions keep running untouched (that is the rollback path). All
-# versions share one persistent Cloud SQL database.
+# versions share one persistent database: Cloud SQL, or the database VM when
+# DB_MODE=vm.
 set -euo pipefail
 source "$(dirname "$0")/config.sh"
 
@@ -33,13 +34,22 @@ secrets="GROQ_API_KEY=$SECRET_GROQ:latest,API_KEY=$SECRET_API_KEY:latest,DATABAS
 if exists gcloud secrets describe "$SECRET_CEREBRAS"; then
   secrets="$secrets,CEREBRAS_API_KEY=$SECRET_CEREBRAS:latest"
 fi
+if [ "$DB_MODE" = cloudsql ]; then
+  db_flags=(--add-cloudsql-instances="$DB_CONNECTION_NAME")
+else
+  # The database VM has only a private address: reach it through the private network.
+  db_flags=(--network="$NETWORK" --subnet="$SUBNET" --vpc-egress=private-ranges-only)
+  if exists gcloud run services describe "$BACKEND_SERVICE" --region="$REGION"; then
+    db_flags+=(--clear-cloudsql-instances)  # when an existing version moves off Cloud SQL
+  fi
+fi
 # --ingress=internal: requests from the internet never reach it.
 # --no-allow-unauthenticated: callers also need a Google identity allowed to invoke it.
 # --max-instances=1: one copy, so the schema setup at start-up never runs twice at once.
 gcloud run deploy "$BACKEND_SERVICE" --image="$BACKEND_IMAGE" --region="$REGION" \
   --service-account="$BACKEND_SA" --port=8000 \
   --ingress=internal --no-allow-unauthenticated \
-  --add-cloudsql-instances="$DB_CONNECTION_NAME" \
+  "${db_flags[@]}" \
   --set-secrets="$secrets" --set-env-vars="APP_VERSION=$VERSION" \
   --cpu=1 --memory=1Gi --min-instances="$MIN_INSTANCES" --max-instances=1 \
   --cpu-boost --labels="$LABELS"
@@ -72,7 +82,7 @@ step "Step 8: check it"
 page="$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 "$FRONTEND_URL/")"
 info "frontend page: HTTP $page (expect 200; the first request may wait for a cold start)"
 # Ask the frontend for its status line: that request travels frontend -> private
-# network -> backend -> Cloud SQL, so "Database ... connected" proves the whole chain.
+# network -> backend -> database, so "Database ... connected" proves the whole chain.
 # A brand-new invoker permission can take a few minutes to apply (the backend
 # answers 403 until then), so keep asking for up to 3 minutes.
 chain=""

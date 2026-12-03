@@ -39,10 +39,22 @@ BILLING_ACCOUNT_ID="$(setting GCP_BILLING_ACCOUNT_ID)"  # only used to create th
 
 # --- Shared: created once by setup_shared.sh, reused by every version ----------
 AR_REPO=inventory                # Artifact Registry repository for the images
-DB_INSTANCE=inventory-db         # Cloud SQL for PostgreSQL instance, shared by every version
-DB_TIER=db-f1-micro              # smallest shared-core machine, about $9/month
 DB_NAME=inventorydb
 DB_USER=inventoryadmin
+
+# Where Postgres runs (DB_MODE in .env):
+#   cloudsql  Cloud SQL for PostgreSQL: managed patching and maintenance, about $9.40/month
+#   vm        Postgres in a container on an e2-micro VM with no public address, inside
+#             Google Cloud's free tier (one e2-micro in us-west1, us-central1 or us-east1)
+DB_MODE="$(setting DB_MODE cloudsql)"
+DB_INSTANCE=inventory-db         # cloudsql: the Cloud SQL instance
+DB_TIER=db-f1-micro              # cloudsql: smallest shared-core machine
+DB_VM=inventory-db-vm            # vm: the database VM
+DB_VM_ZONE="$(setting DB_VM_ZONE "$REGION-a")"
+DB_VM_IP="$(setting DB_VM_IP 10.10.0.50)"  # vm: reserved private address that DATABASE_URL points to
+DB_VM_SA_NAME=inventory-db-vm    # vm: the VM's own identity (pulls the image, reads its password)
+DB_VM_ADDRESS=inventory-db-ip
+DB_VM_FIREWALL=inventory-allow-postgres
 NETWORK=inventory-net            # private path from the public frontend to the internal backend
 SUBNET=inventory-subnet
 SUBNET_RANGE=10.10.0.0/24
@@ -52,6 +64,7 @@ SECRET_API_KEY=inventory-api-key       # X-API-Key shared by frontend and backen
 SECRET_GROQ=groq-api-key
 SECRET_CEREBRAS=cerebras-api-key       # optional fallback model provider
 SECRET_DB_URL=inventory-database-url   # holds the generated database password
+SECRET_DB_PASSWORD=inventory-db-password  # vm: the password the database VM starts Postgres with
 
 # --- Per version: VERSION=v2 ./deploy/deployment_steps.sh -------------
 VERSION="$(setting VERSION v1)"
@@ -60,6 +73,7 @@ FRONTEND_SERVICE="inventory-frontend-$VERSION"
 REGISTRY="$REGION-docker.pkg.dev/$PROJECT_ID/$AR_REPO"
 BACKEND_IMAGE="$REGISTRY/inventory-backend:$VERSION"
 FRONTEND_IMAGE="$REGISTRY/inventory-frontend:$VERSION"
+POSTGRES_IMAGE="$REGISTRY/postgres:16-alpine"   # vm: copied from Docker Hub once
 # 0 = scale to zero when idle (costs nothing idle, first request waits for a cold start)
 # 1 = one instance always warm (the written guide's choice; billed around the clock)
 MIN_INSTANCES="$(setting MIN_INSTANCES 0)"
@@ -68,6 +82,7 @@ LABELS="app=inventory-planner,version=$VERSION"
 BACKEND_SA="$BACKEND_SA_NAME@$PROJECT_ID.iam.gserviceaccount.com"
 FRONTEND_SA="$FRONTEND_SA_NAME@$PROJECT_ID.iam.gserviceaccount.com"
 DB_CONNECTION_NAME="$PROJECT_ID:$REGION:$DB_INSTANCE"
+DB_VM_SA="$DB_VM_SA_NAME@$PROJECT_ID.iam.gserviceaccount.com"
 
 # Point every gcloud command at this project and region without changing your
 # gcloud defaults, and never stop to ask questions.
@@ -96,5 +111,6 @@ retry() {  # retry ATTEMPTS DELAY command...: new service accounts take a moment
 [ -n "$PROJECT_ID" ] || die "GCP_PROJECT_ID is not set. Put it in $ENV_FILE (see .env.example)."
 [[ "$VERSION" =~ ^[a-z0-9]([a-z0-9-]{0,18}[a-z0-9])?$ ]] \
   || die "VERSION must be lowercase letters, digits or hyphens (for example v1), not '$VERSION'."
+[[ "$DB_MODE" == cloudsql || "$DB_MODE" == vm ]] || die "DB_MODE must be cloudsql or vm, not '$DB_MODE'."
 
 cd "$APP_DIR"

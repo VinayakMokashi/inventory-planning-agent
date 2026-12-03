@@ -1,0 +1,7 @@
+[
+  {
+    "name": "delete-untagged-builds",
+    "action": {"type": "Delete"},
+    "condition": {"tagState": "untagged", "olderThan": "1d"}
+  }
+]
