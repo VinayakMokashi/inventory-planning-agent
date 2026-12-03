@@ -1,0 +1,8 @@
+# Tested with Python 3.12 and the versions in brackets.
+fastapi>=0.110        # each agent's HTTP server (0.165)
+uvicorn>=0.29         # (0.55)
+httpx>=0.27           # agent-to-agent calls (0.29)
+pydantic>=2.5         # the protocol's message types (2.14)
+langgraph>=0.2        # each agent's step-by-step pipeline (1.2)
+gradio>=5.0           # the web page (6.33)
+pytest>=8             # tests only (9.2)
